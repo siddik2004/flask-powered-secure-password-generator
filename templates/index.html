@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Generator</title>
+
+    <style>
+        body {
+            background: url("{{ url_for('static', filename='images/matrix.jpg') }}") no-repeat center center fixed;
+            background-size: cover;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: rgba(0, 0, 0, 0.8);  /* dark overlay */
+            backdrop-filter: blur(5px);     /* glass effect */
+            color: #00ff99;                 /* matrix green */
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            width: 320px;
+        }
+
+        button {
+            background-color: #1abc9c;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #16a085;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>Password Generator</h1>
+
+    <form id="passwordForm">
+        <label>Password Length:</label><br>
+        <input type="number" id="length" min="4" max="64" value="12"><br><br>
+
+        <label><input type="checkbox" id="use_upper" checked> Uppercase</label><br>
+        <label><input type="checkbox" id="use_lower" checked> Lowercase</label><br>
+        <label><input type="checkbox" id="use_digits" checked> Numbers</label><br>
+        <label><input type="checkbox" id="use_special" checked> Special</label><br><br>
+
+        <button type="submit">Generate</button>
+    </form>
+
+    <h3>Generated Password</h3>
+    <p id="password"></p>
+</div>
+
+<script>
+document.getElementById("passwordForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    fetch("/generate", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            length: document.getElementById("length").value,
+            use_upper: document.getElementById("use_upper").checked,
+            use_lower: document.getElementById("use_lower").checked,
+            use_digits: document.getElementById("use_digits").checked,
+            use_special: document.getElementById("use_special").checked
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("password").textContent = data.password || data.error;
+    })
+    .catch(() => {
+        document.getElementById("password").textContent = "Error generating password";
+    });
+});
+</script>
+</body>
+</html>
